@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - NT Broker</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { display: none; } /* Hide content until authentication is verified */
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NT Broker</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="deposit.html">Deposit</a>
+      <a href="withdraw.html">Withdraw</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#charts">Live Charts</a>
+      <div id="auth-links">
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </div>
+      <div id="user-info" style="display: none;">
+        <a href="profile.html" class="active">Profile</a>
+        <span id="user-balance">Balance: $0.00</span>
+        <button id="logout-btn" style="background: none; border: none; color: white; cursor: pointer; margin-left: 10px;">Logout</button>
+      </div>
+      <div id="connection-status" class="status-badge">Connecting...</div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="profile" class="profile-section">
+      <h2>Your Account</h2>
+      <div class="profile-grid">
+        <div class="profile-card">
+          <img id="profilePic" src="https://www.gravatar.com/avatar/?d=mp" alt="Profile Picture" class="profile-pic">
+          <div class="profile-info">
+            <h3 id="profileUsername">Username</h3>
+            <p><strong>Account:</strong> <span id="profileAccount">#XXXXXXXXXX</span></p>
+            <p><strong>Balance:</strong> $<span id="profileBalance">0.00</span></p>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <h3>Update Profile</h3>
+          <form id="profileForm">
+            <label for="usernameInput">Username</label>
+            <input id="usernameInput" type="text" placeholder="Your username" required>
+
+            <label for="profilePicInput">Profile Picture URL</label>
+            <input id="profilePicInput" type="url" placeholder="https://...">
+
+            <button type="submit" class="primary-btn">Save Changes</button>
+          </form>
+          <div id="profileMessage" class="form-message"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 KN Haikonda. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="contact.html#privacy">Privacy Policy</a>
+        <a href="contact.html#terms">Terms of Service</a>
+        <a href="contact.html#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

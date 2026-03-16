@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Withdraw Funds - NT Broker</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { display: none; } /* Hide content until authentication is verified */
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .payment-method {
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .payment-method:hover {
+      border-color: #007bff;
+      background-color: #f8f9fa;
+    }
+    .payment-method.selected {
+      border-color: #007bff;
+      background-color: #e3f2fd;
+    }
+    .payment-method img {
+      width: 60px;
+      height: 40px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .withdraw-form {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+    .balance-info {
+      background-color: #e8f5e8;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .policy-section {
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 30px 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .policy-section h3 {
+      margin-top: 0;
+      color: #333;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #007bff;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      background-color: #2c3e50;
+      color: white;
+      padding: 20px 0;
+      margin-top: auto;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+    }
+
+    footer .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: #bdc3c7;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .footer-links a:hover {
+      color: white;
+    }
+
+    body {
+      padding-bottom: 80px; /* Space for fixed footer */
+    }
+
+    @media (max-width: 768px) {
+      footer .container {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-links {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NT Broker</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="deposit.html">Deposit</a>
+      <a href="withdraw.html" class="active">Withdraw</a>
+      <a href="contact.html">Contact</a>
+      <a href="index.html#charts">Live Charts</a>
+      <div id="auth-links">
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </div>
+      <div id="user-info" style="display: none;">
+        <a href="profile.html">Profile</a>
+        <span id="user-balance">Balance: $0.00</span>
+        <button id="logout-btn" style="background: none; border: none; color: white; cursor: pointer; margin-left: 10px;">Logout</button>
+      </div>
+      <div id="connection-status" class="status-badge">Connecting...</div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="container">
+      <a href="index.html" class="back-link">← Back to Home</a>
+
+      <h2>Withdraw Funds</h2>
+
+      <div class="balance-info">
+        <strong>Available Balance: $<span id="currentBalance">0.00</span></strong>
+      </div>
+
+      <div class="withdraw-form">
+        <div class="form-group">
+          <label for="withdrawAmount">Withdraw Amount (USD)</label>
+          <input type="number" id="withdrawAmount" placeholder="Enter amount" min="10" max="5000" required>
+          <small style="color: #666; margin-top: 5px; display: block;">Minimum: $10 | Maximum: $5,000 per day</small>
+        </div>
+
+        <h3>Select Withdrawal Method</h3>
+        <div class="payment-methods">
+          <div class="payment-method" data-method="visa">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa">
+            <div>Visa</div>
+          </div>
+          <div class="payment-method" data-method="mastercard">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard">
+            <div>Mastercard</div>
+          </div>
+          <div class="payment-method" data-method="paypal">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal">
+            <div>PayPal</div>
+          </div>
+          <div class="payment-method" data-method="bank">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Bank_icon.svg" alt="Bank Transfer" style="filter: invert(0.5)">
+            <div>Bank Transfer</div>
+          </div>
+          <div class="payment-method" data-method="crypto">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/46/Bitcoin.svg" alt="Cryptocurrency">
+            <div>Cryptocurrency</div>
+          </div>
+          <div class="payment-method" data-method="skrill">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/8c/Skrill_logo.svg" alt="Skrill">
+            <div>Skrill</div>
+          </div>
+        </div>
+
+        <div id="cardDetails" style="display: none;">
+          <div class="form-group">
+            <label for="cardNumber">Card Number (last 4 digits)</label>
+            <input type="text" id="cardNumber" placeholder="**** **** **** 1234" maxlength="19">
+          </div>
+          <div class="form-group">
+            <label for="cardName">Cardholder Name</label>
+            <input type="text" id="cardName" placeholder="John Doe">
+          </div>
+        </div>
+
+        <div id="bankDetails" style="display: none;">
+          <div class="form-group">
+            <label for="accountNumber">Account Number</label>
+            <input type="text" id="accountNumber" placeholder="Enter account number">
+          </div>
+          <div class="form-group">
+            <label for="routingNumber">Routing Number</label>
+            <input type="text" id="routingNumber" placeholder="Enter routing number">
+          </div>
+          <div class="form-group">
+            <label for="bankName">Bank Name</label>
+            <input type="text" id="bankName" placeholder="Enter bank name">
+          </div>
+          <div class="form-group">
+            <label for="accountHolder">Account Holder Name</label>
+            <input type="text" id="accountHolder" placeholder="Enter account holder name">
+          </div>
+        </div>
+
+        <div id="cryptoDetails" style="display: none;">
+          <div class="form-group">
+            <label for="cryptoType">Cryptocurrency</label>
+            <select id="cryptoType">
+              <option value="">Select cryptocurrency</option>
+              <option value="btc">Bitcoin (BTC)</option>
+              <option value="eth">Ethereum (ETH)</option>
+              <option value="usdt">Tether (USDT)</option>
+              <option value="bnb">Binance Coin (BNB)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="walletAddress">Wallet Address</label>
+            <input type="text" id="walletAddress" placeholder="Enter wallet address">
+          </div>
+        </div>
+
+        <div id="paypalDetails" style="display: none;">
+          <div class="form-group">
+            <label for="paypalEmail">PayPal Email</label>
+            <input type="email" id="paypalEmail" placeholder="your@email.com">
+          </div>
+        </div>
+
+        <div id="skrillDetails" style="display: none;">
+          <div class="form-group">
+            <label for="skrillEmail">Skrill Email</label>
+            <input type="email" id="skrillEmail" placeholder="your@email.com">
+          </div>
+        </div>
+
+        <button type="submit" id="withdrawBtn" style="width: 100%; padding: 15px; background-color: #dc3545; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">Withdraw Funds</button>
+      </div>
+
+      <div class="policy-section">
+        <h3>Withdrawal Policy & Terms</h3>
+        <p><strong>Minimum Withdrawal:</strong> $10 USD</p>
+        <p><strong>Maximum Withdrawal:</strong> $5,000 USD per day, $25,000 USD per month</p>
+        <p><strong>Processing Time:</strong> 1-3 business days for verification, additional time for bank transfers</p>
+        <p><strong>Fees:</strong> No fees for withdrawals over $100. $5 fee for withdrawals under $100.</p>
+        <p><strong>Verification:</strong> All withdrawals require identity verification for security.</p>
+        <p><strong>Methods:</strong> Withdrawals can only be made to the same account used for deposits.</p>
+        <p><strong>Pending Withdrawals:</strong> Once requested, withdrawals cannot be cancelled.</p>
+        <p><strong>Security:</strong> We may contact you to verify large withdrawals.</p>
+        <p><strong>Terms:</strong> By requesting a withdrawal, you agree to our <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 KN Haikonda. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#terms">Terms of Service</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let selectedMethod = null;
+
+    // Authentication state
+    let currentUser = null;
+    let authToken = null;
+
+    function checkAuth() {
+      const token = localStorage.getItem('token');
+      const userData = localStorage.getItem('user');
+
+      if (!token || !userData) {
+        alert('Please login to access this page');
+        window.location.href = 'login.html';
+        return false;
+      }
+
+      authToken = token;
+      currentUser = JSON.parse(userData);
+      return true;
+    }
+
+    async function loadBalance() {
+      if (!checkAuth()) return;
+
+      try {
+        const response = await fetch('/api/balance', {
+          headers: {
+            'Authorization': `Bearer ${authToken}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('currentBalance').textContent = data.balance.toFixed(2);
+          currentUser.balance = data.balance;
+          localStorage.setItem('user', JSON.stringify(currentUser));
+        } else {
+          alert('Failed to load balance');
+        }
+      } catch (error) {
+        console.error('Error loading balance:', error);
+      }
+    }
+
+    // Payment method selection
+    document.querySelectorAll('.payment-method').forEach(method => {
+      method.addEventListener('click', function() {
+        document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedMethod = this.dataset.method;
+
+        // Hide all detail sections
+        document.getElementById('cardDetails').style.display = 'none';
+        document.getElementById('bankDetails').style.display = 'none';
+        document.getElementById('cryptoDetails').style.display = 'none';
+        document.getElementById('paypalDetails').style.display = 'none';
+        document.getElementById('skrillDetails').style.display = 'none';
+
+        // Show relevant details
+        if (selectedMethod === 'visa' || selectedMethod === 'mastercard') {
+          document.getElementById('cardDetails').style.display = 'block';
+        } else if (selectedMethod === 'bank') {
+          document.getElementById('bankDetails').style.display = 'block';
+        } else if (selectedMethod === 'crypto') {
+          document.getElementById('cryptoDetails').style.display = 'block';
+        } else if (selectedMethod === 'paypal') {
+          document.getElementById('paypalDetails').style.display = 'block';
+        } else if (selectedMethod === 'skrill') {
+          document.getElementById('skrillDetails').style.display = 'block';
+        }
+      });
+    });
+
+    // Form validation and submission
+    document.getElementById('withdrawBtn').addEventListener('click', async function(e) {
+      e.preventDefault();
+
+      if (!checkAuth()) return;
+
+      const amount = document.getElementById('withdrawAmount').value;
+      const availableBalance = parseFloat(document.getElementById('currentBalance').textContent);
+
+      if (!amount || amount < 10) {
+        alert('Please enter a valid amount (minimum $10)');
+        return;
+      }
+
+      if (amount > availableBalance) {
+        alert('Insufficient balance. Available: $' + availableBalance.toFixed(2));
+        return;
+      }
+
+      if (amount > 5000) {
+        alert('Maximum daily withdrawal limit is $5,000');
+        return;
+      }
+
+      if (!selectedMethod) {
+        alert('Please select a withdrawal method');
+        return;
+      }
+
+      // Validate payment method specific fields
+      if ((selectedMethod === 'visa' || selectedMethod === 'mastercard')) {
+        const cardNumber = document.getElementById('cardNumber').value;
+        const cardName = document.getElementById('cardName').value;
+
+        if (!cardNumber || !cardName) {
+          alert('Please fill in all card details');
+          return;
+        }
+      } else if (selectedMethod === 'bank') {
+        const accountNumber = document.getElementById('accountNumber').value;
+        const routingNumber = document.getElementById('routingNumber').value;
+        const bankName = document.getElementById('bankName').value;
+        const accountHolder = document.getElementById('accountHolder').value;
+
+        if (!accountNumber || !routingNumber || !bankName || !accountHolder) {
+          alert('Please fill in all bank details');
+          return;
+        }
+      } else if (selectedMethod === 'crypto') {
+        const cryptoType = document.getElementById('cryptoType').value;
+        const walletAddress = document.getElementById('walletAddress').value;
+
+        if (!cryptoType || !walletAddress) {
+          alert('Please fill in all crypto details');
+          return;
+        }
+      } else if (selectedMethod === 'paypal') {
+        const paypalEmail = document.getElementById('paypalEmail').value;
+        if (!paypalEmail) {
+          alert('Please enter your PayPal email');
+          return;
+        }
+      } else if (selectedMethod === 'skrill') {
+        const skrillEmail = document.getElementById('skrillEmail').value;
+        if (!skrillEmail) {
+          alert('Please enter your Skrill email');
+          return;
+        }
+      }
+
+      // Submit withdrawal request
+      try {
+        const response = await fetch('/api/withdraw', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({
+            amount: parseFloat(amount),
+            paymentMethod: selectedMethod
+          }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert(`Withdrawal of $${amount} processed successfully! New balance: $${data.balance}`);
+          // Update stored user data
+          currentUser.balance = data.balance;
+          localStorage.setItem('user', JSON.stringify(currentUser));
+          // Reload balance display
+          loadBalance();
+        } else {
+          alert(data.error || 'Withdrawal failed');
+        }
+      } catch (error) {
+        alert('Network error. Please try again.');
+        console.error('Withdrawal error:', error);
+      }
+    });
+
+    // Format card number input
+    document.getElementById('cardNumber').addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+      let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+      e.target.value = formattedValue;
+    });
+
+    // Load balance on page load
+    window.addEventListener('DOMContentLoaded', loadBalance);
+  </script>
+</body>
+</html>

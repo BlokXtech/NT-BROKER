@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NT Broker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>NT Broker</h1>
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="deposit.html">Deposit</a>
+      <a href="withdraw.html">Withdraw</a>
+      <a href="contact.html">Contact</a>
+      <a href="#charts">Live Charts</a>
+      <div id="auth-links">
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </div>
+      <div id="user-info" style="display: none;">
+        <a href="profile.html">Profile</a>
+        <span id="user-balance">Balance: $0.00</span>
+        <button id="logout-btn" style="background: none; border: none; color: white; cursor: pointer; margin-left: 10px;">Logout</button>
+      </div>
+      <div id="connection-status" class="status-badge">Connecting...</div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="welcome">
+      <h2>Welcome to NT Broker</h2>
+      <p>Your trusted platform for financial trading and investment management.</p>
+      <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0;">
+        <a href="deposit.html" style="padding: 15px 30px; background-color: #28a745; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">Deposit Funds</a>
+        <a href="withdraw.html" style="padding: 15px 30px; background-color: #dc3545; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">Withdraw Funds</a>
+      </div>
+    </section>
+
+    <section id="charts">
+      <h2>Live Trading Charts</h2>
+
+      <div class="chart-controls">
+        <div class="control-group">
+          <label for="assetClassSelect">Asset Class:</label>
+          <select id="assetClassSelect">
+            <option value="forex">Forex</option>
+            <option value="crypto">Cryptocurrency</option>
+            <option value="indices">Indices</option>
+            <option value="futures">Futures</option>
+            <option value="commodities">Commodities</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="tradingPairSelect">Trading Pair:</label>
+          <select id="tradingPairSelect">
+            <!-- Options will be populated by JavaScript -->
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="timeFrameSelect">Time Frame:</label>
+          <select id="timeFrameSelect">
+            <option value="1m">1 Minute</option>
+            <option value="5m">5 Minutes</option>
+            <option value="15m">15 Minutes</option>
+            <option value="30m">30 Minutes</option>
+            <option value="1h">1 Hour</option>
+            <option value="4h">4 Hours</option>
+            <option value="1d">1 Day</option>
+            <option value="1w">1 Week</option>
+            <option value="1M">1 Month</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="partnerMode">Trading Mode:</label>
+          <select id="partnerMode">
+            <option value="solo">Solo Trading</option>
+            <option value="partner">Partner Trading</option>
+          </select>
+        </div>
+
+        <div class="price-display">
+          <span id="currentPrice">Loading...</span>
+          <span id="priceChange" class="price-change"></span>
+        </div>
+      </div>
+
+      <div id="chart"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 KN Haikonda. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="contact.html#privacy">Privacy Policy</a>
+        <a href="contact.html#terms">Terms of Service</a>
+        <a href="contact.html#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
