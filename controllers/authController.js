@@ -1,7 +1,10 @@
+require('dotenv').config();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
 
 function generateAccountNumber() {
   // Simple unique account number generator (10 digits)
@@ -11,6 +14,8 @@ function generateAccountNumber() {
 const register = async (req, res) => {
   try {
     const { username, email, password } = req.body;
+    if (!username || !email || !password) return res.status(400).json({ error: 'username, email and password are required' });
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = new User({
@@ -24,18 +29,21 @@ const register = async (req, res) => {
     await user.save();
     res.status(201).json({ message: 'User registered successfully' });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    console.error('Register error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
+    if (!email || !password) return res.status(400).json({ error: 'email and password are required' });
+
     const user = await User.findOne({ email });
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    const token = jwt.sign({ userId: user._id }, 'your-secret-key', { expiresIn: '1h' });
+    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '1h' });
     res.json({
       token,
       user: {
@@ -47,7 +55,8 @@ const login = async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    console.error('Login error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
@@ -55,16 +64,21 @@ const deposit = async (req, res) => {
   try {
     const { amount } = req.body;
     const userId = req.user.userId;
+    if (!amount || isNaN(amount) || parseFloat(amount) <= 0) return res.status(400).json({ error: 'Invalid amount' });
+
     const user = await User.findById(userId);
-    user.balance += parseFloat(amount);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    user.balance = (user.balance || 0) + parseFloat(amount);
     await user.save();
 
-    const transaction = new Transaction({ userId, type: 'deposit', amount, status: 'completed' });
+    const transaction = new Transaction({ userId, type: 'deposit', amount: parseFloat(amount), status: 'completed' });
     await transaction.save();
 
     res.json({ message: 'Deposit successful', balance: user.balance });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    console.error('Deposit error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
@@ -72,28 +86,35 @@ const withdraw = async (req, res) => {
   try {
     const { amount } = req.body;
     const userId = req.user.userId;
+    if (!amount || isNaN(amount) || parseFloat(amount) <= 0) return res.status(400).json({ error: 'Invalid amount' });
+
     const user = await User.findById(userId);
-    if (user.balance < parseFloat(amount)) {
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    if ((user.balance || 0) < parseFloat(amount)) {
       return res.status(400).json({ error: 'Insufficient balance' });
     }
-    user.balance -= parseFloat(amount);
+    user.balance = (user.balance || 0) - parseFloat(amount);
     await user.save();
 
-    const transaction = new Transaction({ userId, type: 'withdraw', amount, status: 'completed' });
+    const transaction = new Transaction({ userId, type: 'withdraw', amount: parseFloat(amount), status: 'completed' });
     await transaction.save();
 
     res.json({ message: 'Withdrawal successful', balance: user.balance });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    console.error('Withdraw error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
 const getProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user.userId).select('-password');
+    if (!user) return res.status(404).json({ error: 'User not found' });
     res.json({ user });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    console.error('GetProfile error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
@@ -112,16 +133,19 @@ const updateProfile = async (req, res) => {
 
     res.json({ message: 'Profile updated', user: { id: user._id, username: user.username, balance: user.balance, accountNumber: user.accountNumber, profilePic: user.profilePic } });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    console.error('UpdateProfile error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
 const getBalance = async (req, res) => {
   try {
     const user = await User.findById(req.user.userId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
     res.json({ balance: user.balance });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    console.error('GetBalance error:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
 };
 
